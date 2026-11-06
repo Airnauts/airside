@@ -159,7 +159,7 @@ The adapter reads no environment variables automatically — values are passed e
 |---|---|---|
 | `nodemailer` | Optional (≥6) | Only needed for `@airnauts/airside-extension-email/smtp` |
 
-- Node.js ≥ 18 for the Resend transport; Node.js ≥ 18 for SMTP (CJS, not edge-safe)
+- Node.js ≥ 22 for the Resend transport; Node.js ≥ 22 for SMTP (CJS, not edge-safe)
 
 ## Related packages
 

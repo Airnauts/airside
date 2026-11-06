@@ -265,7 +265,7 @@ None of these are committed releases — they're the directions we're considerin
 
 ## Developing in this monorepo
 
-**Prerequisites:** Node.js ≥ 18, [pnpm](https://pnpm.io/) ≥ 9.
+**Prerequisites:** Node.js ≥ 22, [pnpm](https://pnpm.io/) ≥ 9.
 
 ```bash
 # Install all dependencies

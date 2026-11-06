@@ -73,7 +73,7 @@ All props from [`InitOptions`](https://github.com/Airnauts/airside/blob/main/pac
 |---|---|---|
 | `react` | `^19.0.0` | Host app's React; the widget bundles its own copy separately |
 
-- Node.js ≥ 18 (for server-side rendering stubs; the widget itself only runs in the browser)
+- Node.js ≥ 22 (for server-side rendering stubs; the widget itself only runs in the browser)
 
 ## Related packages
 

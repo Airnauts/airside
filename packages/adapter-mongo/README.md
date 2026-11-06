@@ -65,7 +65,7 @@ Creates the required indexes on the `airside_threads` and `airside_attachments` 
 
 ## Requirements
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 - MongoDB ≥ 5.0 (Atlas or self-hosted)
 - `mongodb` ^6.12.0 — bundled as a regular dependency; no separate install needed
 

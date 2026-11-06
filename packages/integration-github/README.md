@@ -91,7 +91,7 @@ type GitHubConfig = {
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - A GitHub repository with Issues enabled (GitHub.com or Enterprise Server)
 
 ## Related packages

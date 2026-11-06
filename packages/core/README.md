@@ -121,7 +121,7 @@ These types describe the wire API served by `@airnauts/airside-server` and consu
 
 ## Requirements
 
-- Node.js ≥ 18 (or any runtime that provides `URL`)
+- Node.js ≥ 22 (or any runtime that provides `URL`)
 - No DOM or Node-specific APIs — fully isomorphic
 
 ## Related packages

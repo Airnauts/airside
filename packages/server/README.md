@@ -244,7 +244,7 @@ Exported symbols from `@airnauts/airside-server/dev`:
 
 ## Requirements
 
-- Node.js ≥ 18 (Web `Request`/`Response` are built in)
+- Node.js ≥ 22 (Web `Request`/`Response` are built in)
 
 ## Related packages
 

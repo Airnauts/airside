@@ -151,7 +151,7 @@ export default createNextPagesHandler(server)
 | `react` | `^19.0.0` | Host app's React; already present in any Next.js project |
 
 - Next.js ≥ 15 (App Router and Pages Router; Next 14 is supported at runtime)
-- Node.js ≥ 18
+- Node.js ≥ 22
 
 ## Related packages
 

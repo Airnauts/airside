@@ -80,7 +80,7 @@ Renders a `NotificationEvent` as a Slack Block Kit message with a plain-text fal
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 
 ## Related packages
 
