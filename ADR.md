@@ -47,10 +47,11 @@ ADR-0048 is reserved for the page-level comments decision in PR #70.
 | [ADR-0039](docs/adr/0039-brand-and-unify-the-persistence-storage-identifiers.md) | 2026-06-16 | accepted | Brand and unify the persistence storage identifiers |
 | [ADR-0040](docs/adr/0040-extract-the-react-mount-into-airnauts-airside-integration.md) | 2026-06-16 | accepted | Extract the React mount into `@airnauts/airside-integration-react` |
 | [ADR-0041](docs/adr/0041-tag-each-release-with-a-single-vx-y-z-cut-in-ci-on-publish.md) | 2026-06-18 | accepted | Tag each release with a single `vX.Y.Z`, cut in CI on publish |
-| [ADR-0042](docs/adr/0042-autonomous-issuepr-automation-as-a-local-loop-skill.md) | 2026-06-18 | accepted | Autonomous issue→PR automation as a local `/loop` skill |
-| [ADR-0043](docs/adr/0043-airside-agent-slice-5-ci-green-gate-before-ready-drop.md) | 2026-06-18 | accepted | airside-agent Slice 5: CI-green gate before ready; drop PROGRESS.md |
+| [ADR-0042](docs/adr/0042-autonomous-issuepr-automation-as-a-local-loop-skill.md) | 2026-06-18 | superseded by ADR-0050 | Autonomous issue→PR automation as a local `/loop` skill |
+| [ADR-0043](docs/adr/0043-airside-agent-slice-5-ci-green-gate-before-ready-drop.md) | 2026-06-18 | superseded by ADR-0050 | airside-agent Slice 5: CI-green gate before ready; drop PROGRESS.md |
 | [ADR-0044](docs/adr/0044-deletethread-on-the-repository-contract-hard-delete-no-blob.md) | 2026-06-18 | accepted | `deleteThread` on the repository contract: hard delete, no blob cleanup, key-holder authz |
 | [ADR-0045](docs/adr/0045-amazon-s3-cloudflare-r2-storage-adapter.md) | 2026-06-18 | accepted | Amazon S3 / Cloudflare R2 storage adapter |
 | [ADR-0046](docs/adr/0046-client-settings-persisted-through-a-single-read-once-store.md) | 2026-06-18 | accepted | Client settings persisted through a single read-once store with typed accessors |
 | [ADR-0047](docs/adr/0047-colocate-each-setting-s-config-with-its-domain-module-the.md) | 2026-06-29 | accepted | Colocate each setting's config with its domain module; the store is a generic registry |
 | [ADR-0049](docs/adr/0049-github-issues-thread-action-target-token-auth-fetch-not.md) | 2026-06-19 | accepted | GitHub Issues thread-action target: token auth + `fetch`, not Octokit |
+| [ADR-0050](docs/adr/0050-retire-the-airside-agent-orchestrator-keep-the-reviewer.md) | 2026-12-18 | accepted | Retire the `airside-agent` orchestrator; keep the reviewer as a review skill |

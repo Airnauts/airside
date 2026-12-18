@@ -1,7 +1,7 @@
 # ADR-0043 — airside-agent Slice 5: CI-green gate before ready; drop PROGRESS.md
 
 - **Date:** 2026-06-18
-- **Status:** accepted (refines ADR-0042)
+- **Status:** superseded by [ADR-0050](0050-retire-the-airside-agent-orchestrator-keep-the-reviewer.md) (refines ADR-0042)
 
 ## Context
 

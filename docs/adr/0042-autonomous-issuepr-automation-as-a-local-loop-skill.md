@@ -1,7 +1,7 @@
 # ADR-0042 — Autonomous issue→PR automation as a local `/loop` skill
 
 - **Date:** 2026-06-18
-- **Status:** accepted — *refined by ADR-0043*
+- **Status:** superseded by [ADR-0050](0050-retire-the-airside-agent-orchestrator-keep-the-reviewer.md) — *refined by ADR-0043*
 
 ## Context
 
