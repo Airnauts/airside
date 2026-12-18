@@ -116,6 +116,26 @@ Accepts the same options as `createAirsideAppRoute`. Returns a single Node.js AP
 
 **`export const config = { api: { bodyParser: false } }` is required** in the route module — Next reads it statically and the helper cannot set it for you. The comments API parses `application/json` and `multipart/form-data` bodies itself, so the raw body must reach it unparsed.
 
+### Lower-level exports
+
+For callers that build and manage their own `AirsideServer` instance first:
+
+```ts
+import { createNextHandler, createNextPagesHandler } from '@airnauts/airside-integration-next'
+import { createAirsideServer } from '@airnauts/airside-server'
+
+const server = createAirsideServer(config)
+
+// App Router:
+export const { GET, POST, PATCH, DELETE, OPTIONS } = createNextHandler(server)
+
+// Pages Router:
+export const config = { api: { bodyParser: false } }
+export default createNextPagesHandler(server)
+```
+
+`NodePagesHandler` and `NodePagesRequest` are also exported as types for typing custom Pages Router wrappers.
+
 ## Configuration / env vars
 
 | Env var | Used by | Description |
@@ -124,20 +144,30 @@ Accepts the same options as `createAirsideAppRoute`. Returns a single Node.js AP
 | `MONGODB_URI` | `mongoRepository` | MongoDB Atlas connection string |
 | `BLOB_READ_WRITE_TOKEN` | `createVercelBlobStorage` | Vercel Blob token |
 
-## Requirements
+## Peer dependencies & requirements
+
+| Peer | Required | Notes |
+|---|---|---|
+| `react` | `^19.0.0` | Host app's React; already present in any Next.js project |
 
 - Next.js ≥ 15 (App Router and Pages Router; Next 14 is supported at runtime)
-- Node.js ≥ 18
+- Node.js ≥ 22
 
 ## Related packages
 
 - **`@airnauts/airside-client`** — widget to mount on the front end
+- **`@airnauts/airside-integration-react`** — `<AirsideLayer/>` React mount (re-exported from `/client`)
 - **`@airnauts/airside-server`** — lower-level server API (use this for non-Next.js frameworks)
 - **`@airnauts/airside-adapter-mongo`** — MongoDB persistence
 - **`@airnauts/airside-adapter-postgres`** — PostgreSQL persistence
 - **`@airnauts/airside-adapter-memory`** — in-memory persistence (dev/tests)
 - **`@airnauts/airside-storage-vercel-blob`** — Vercel Blob storage
+- **`@airnauts/airside-storage-s3`** — Amazon S3 / Cloudflare R2 storage
 - **`@airnauts/airside-storage-fs`** — filesystem storage
+- **`@airnauts/airside-extension-slack`** — Slack notification extension
+- **`@airnauts/airside-extension-email`** — email notification extension
+- **`@airnauts/airside-extension-jira`** — Jira thread-action extension
+- **`@airnauts/airside-extension-github`** — GitHub Issues thread-action extension
 
 See the [integration guide](https://github.com/Airnauts/airside/blob/main/docs/integration.md) and `examples/nextjs-host` for a complete worked example.
 

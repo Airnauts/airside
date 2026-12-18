@@ -36,9 +36,9 @@ createAirsideServer({
   secretKey: process.env.AIRSIDE_SECRET!,
   projectId: 'my-app',
   allowedOrigins: ['https://my-app.example.com'],
-  extensions: slackExtension({
-    webhookUrl: process.env.AIRSIDE_SLACK_WEBHOOK_URL!,
-  }),
+  extensions: [
+    ...slackExtension({ webhookUrl: process.env.AIRSIDE_SLACK_WEBHOOK_URL! }),
+  ],
 })
 ```
 
@@ -80,13 +80,14 @@ Renders a `NotificationEvent` as a Slack Block Kit message with a plain-text fal
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 
 ## Related packages
 
 - **`@airnauts/airside-server`** — defines `NotificationExtension` and `NotificationEvent`
 - **`@airnauts/airside-extension-email`** — email notification alternative
 - **`@airnauts/airside-extension-jira`** — Jira thread-action extension
+- **`@airnauts/airside-extension-github`** — GitHub Issues thread-action extension
 
 ## License
 

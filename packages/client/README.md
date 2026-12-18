@@ -59,6 +59,7 @@ const handle: AirsideHandle = await airside.init(options)
 | `threadParam` | `string` | URL param used for thread deep-links (default `"airside-thread"`) |
 | `features.screenshots` | `boolean` | Enable screenshot capture (default off) |
 | `features.textAnchors` | `boolean` | Enable text-selection anchoring (default off) |
+| `features.branding` | `boolean` | Show a "Powered by Airside" footer in the comments panel (default off; opt-in) |
 | `provenance` | `Provenance` | Optional deploy metadata attached to new threads (`commitSha`, `branch`, `deploymentId`) |
 
 #### `AirsideHandle`
@@ -77,7 +78,7 @@ import { consumeThreadParam, DEFAULT_THREAD_PARAM } from '@airnauts/airside-clie
 consumeThreadParam(DEFAULT_THREAD_PARAM)
 ```
 
-Reads a `?airside-thread=<id>` deep-link param from the current URL, stores the thread ID in `sessionStorage` so the widget opens that thread's panel on load, then strips the param from the address bar. Call this before `init` if you need to handle deep-links in a vanilla (non-React) context; the React `<AirsideLayer>` (now in `@airnauts/airside-integration-react`) handles it automatically.
+Reads a `?airside-thread=<id>` deep-link param from the current URL, stores the thread ID in `sessionStorage` so the widget opens that thread's panel on load, then strips the param from the address bar. Called internally by `init()` whenever the widget activates — most consumers do not need to call this directly. It is exported for advanced use cases where thread-redirect handling is needed without mounting the full widget (for example, in custom init flows or unit tests).
 
 ### Constants
 
@@ -91,7 +92,8 @@ Reads a `?airside-thread=<id>` deep-link param from the current URL, stores the 
 Low-level DOM capture functions used by the widget's anchoring engine; available if you need to build custom anchoring logic.
 
 ```ts
-import { captureElement, extractSignals, buildSelectors } from '@airnauts/airside-client'
+import { captureElement, extractSignals, buildSelectors, resolveUnique } from '@airnauts/airside-client'
+import type { Point } from '@airnauts/airside-client'
 ```
 
 | Export | Description |
@@ -99,13 +101,16 @@ import { captureElement, extractSignals, buildSelectors } from '@airnauts/airsid
 | `captureElement(el, point)` | Build an `Anchor` (`schemaVersion`, `selectors`, `signals`, `offset`, optional `selection`) from a DOM element and click point |
 | `extractSignals(el)` | Extract the signals bag (`tag`, `role`, `textSnippet`, `classes`, `siblingIndex`, `stableAttrs`, `ancestorTrail`) |
 | `buildSelectors(el)` | Build the dual `[structuralPath, classPath]` selector tuple |
-| `resolveUnique(selector, root?)` | Resolve a structural selector to a single element, or null if ambiguous |
+| `resolveUnique(selector, root)` | Resolve a structural selector to a single element, or null if ambiguous |
+| `clamp01(n)` | Clamp a number to `[0, 1]` (used for anchor offset coordinates) |
+| `offsetWithin(coord, extent)` | Compute a fractional offset within a `{ start, size }` range |
+| `Point` | Type: `{ x: number; y: number }` — pixel coordinate passed to `captureElement` |
 
 ## Requirements
 
 The main entry (`@airnauts/airside-client`) bundles its own React and does **not** require the host app to have React installed.
 
-- Node.js ≥ 18 for server-side rendering stubs (the widget itself only runs in the browser)
+- Node.js ≥ 22 for server-side rendering stubs (the widget itself only runs in the browser)
 
 ## Related packages
 

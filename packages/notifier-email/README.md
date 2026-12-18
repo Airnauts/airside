@@ -41,10 +41,12 @@ createAirsideServer({
   secretKey: process.env.AIRSIDE_SECRET!,
   projectId: 'my-app',
   allowedOrigins: ['https://my-app.example.com'],
-  extensions: emailExtension({
-    transport: resendTransport({ apiKey: process.env.RESEND_API_KEY! }),
-    from: 'Airside <noreply@acme.com>',
-  }),
+  extensions: [
+    ...emailExtension({
+      transport: resendTransport({ apiKey: process.env.RESEND_API_KEY! }),
+      from: 'Airside <noreply@acme.com>',
+    }),
+  ],
 })
 ```
 
@@ -54,16 +56,18 @@ createAirsideServer({
 import { emailExtension } from '@airnauts/airside-extension-email'
 import { smtpTransport } from '@airnauts/airside-extension-email/smtp'
 
-extensions: emailExtension({
-  transport: smtpTransport({
-    host: 'smtp.example.com',
-    port: 587,
-    auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+extensions: [
+  ...emailExtension({
+    transport: smtpTransport({
+      host: 'smtp.example.com',
+      port: 587,
+      auth: { user: process.env.SMTP_USER!, pass: process.env.SMTP_PASS! },
+    }),
+    from: 'noreply@acme.com',
+    replyTo: 'support@acme.com',
+    subjectPrefix: '[Acme] ',
   }),
-  from: 'noreply@acme.com',
-  replyTo: 'support@acme.com',
-  subjectPrefix: '[Acme] ',
-})
+]
 ```
 
 ## API reference
@@ -139,19 +143,30 @@ Renders a `NotificationEvent` into an email. Exported for testing or custom disp
 | `ResendTransportOptions` | `./resend` | Options for `resendTransport` |
 | `SmtpTransportOptions` | `./smtp` | Options for `smtpTransport` |
 
+## Configuration / env vars
+
+The adapter reads no environment variables automatically — values are passed explicitly. Typical sources:
+
+| Env var | Transport | Description |
+|---|---|---|
+| `RESEND_API_KEY` | Resend | API key from the [Resend dashboard](https://resend.com/) |
+| `SMTP_HOST` / `SMTP_PORT` | SMTP | SMTP server host and port |
+| `SMTP_USER` / `SMTP_PASS` | SMTP | SMTP authentication credentials |
+
 ## Peer dependencies & requirements
 
 | Peer | Required | Notes |
 |---|---|---|
 | `nodemailer` | Optional (≥6) | Only needed for `@airnauts/airside-extension-email/smtp` |
 
-- Node.js ≥ 18 for the Resend transport; Node.js ≥ 18 for SMTP (CJS, not edge-safe)
+- Node.js ≥ 22 for the Resend transport; Node.js ≥ 22 for SMTP (CJS, not edge-safe)
 
 ## Related packages
 
 - **`@airnauts/airside-server`** — defines `NotificationExtension` and `NotificationEvent`
 - **`@airnauts/airside-extension-slack`** — Slack notification alternative
 - **`@airnauts/airside-extension-jira`** — Jira thread-action extension
+- **`@airnauts/airside-extension-github`** — GitHub Issues thread-action extension
 
 ## License
 

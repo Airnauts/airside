@@ -47,6 +47,8 @@ For Next.js (App Router or Pages Router), prefer `@airnauts/airside-integration-
 
 Returns a `AirsideServer` with a single `handle(req: Request): Promise<Response>` method.
 
+Handles the full HTTP contract: create thread, list threads, get thread, add comment (reply), resolve/reopen thread, **delete thread** (`DELETE /threads/:id`), report-orphan / refresh-anchor, run a registered thread action (e.g. `POST /threads/:id/actions/:actionId`), and upload attachment.
+
 #### `CreateAirsideServerOptions`
 
 | Option | Type | Required | Description |
@@ -69,7 +71,7 @@ Returns a `AirsideServer` with a single `handle(req: Request): Promise<Response>
 
 Extensions come in two kinds, both passed to `extensions: [...]`.
 
-**Notification extensions** (`NotificationExtension`) receive a `NotificationEvent` after each write (thread created or comment added). Failures are isolated — they never break the write.
+**Notification extensions** (`NotificationExtension`) receive a `NotificationEvent` after each write (thread created or comment added). Failures are isolated — they never break the write. `NotificationEvent.type` is typed as `NotificationEventType` (`'thread.created' | 'comment.added'`), also exported for custom extension authors.
 
 ```ts
 import { slackExtension } from '@airnauts/airside-extension-slack'
@@ -84,16 +86,53 @@ createAirsideServer({
 })
 ```
 
-**Thread-action extensions** (`ThreadActionExtension`) add reviewer-triggered actions to the thread toolbar (e.g. "Create Jira issue"). Each action declares an `id`, `label`, `slot`, optional `visibleWhen` predicate, and a `run` handler that may persist an `externalLink` back on the thread.
+**Thread-action extensions** (`ThreadActionExtension`) add reviewer-triggered actions to the thread toolbar (e.g. "Create Jira issue"). Each action declares a `provider`, `id`, `label`, `slot` (`'thread-toolbar' | 'thread-metadata' | 'panel-row-actions'`), an optional `presentation` for icon/style hints, an optional `visibleWhen` predicate, and a `run` handler that may persist an `externalLink` back on the thread.
 
 ```ts
 import { jiraExtension } from '@airnauts/airside-extension-jira'
 
 createAirsideServer({
   // ...
-  extensions: jiraExtension({ siteUrl: '...', email: '...', apiToken: '...', projectKey: 'PROJ' }),
+  extensions: [...jiraExtension({ siteUrl: '...', email: '...', apiToken: '...', projectKey: 'PROJ' })],
 })
 ```
+
+To implement a custom thread-action extension, import the context and result types:
+
+```ts
+import type {
+  ActionVisibilityContext, // ctx passed to visibleWhen — thread base fields + scope
+  ThreadActionContext,     // ctx passed to run       — full thread + scope
+  ThreadActionResult,      // run return type: { externalLink? }
+  ThreadActionExtension,
+  ServerExtension,
+} from '@airnauts/airside-server'
+
+const myAction: ThreadActionExtension = {
+  kind: 'thread-action',
+  id: 'my-ext.doThing',
+  provider: 'my-ext',
+  label: 'Do thing',
+  slot: 'thread-toolbar',
+  presentation: { style: 'primary' },   // optional; icon?: string, style?: 'primary' | 'secondary' | 'link'
+  visibleWhen: ({ thread }: ActionVisibilityContext) =>
+    !thread.externalLinks?.some((l) => l.provider === 'my-ext'),
+  run: async ({ thread, scope }: ThreadActionContext): Promise<ThreadActionResult> => {
+    // call your service…
+    return {
+      externalLink: {
+        provider: 'my-ext',
+        externalId: 'ext-123',                // required: unique ID from the external system
+        label: 'My Ext #123',
+        url: 'https://ext.example.com/issues/123',
+        createdAt: new Date().toISOString(),  // required ISO-8601 timestamp
+      },
+    }
+  },
+}
+```
+
+Throw `IntegrationError` (from `@airnauts/airside-server`) inside `run` to signal an upstream integration failure — the server maps it to a 502 and isolates it from the write.
 
 ### Adapter interfaces
 
@@ -109,17 +148,54 @@ import type { Repository, StorageAdapter } from '@airnauts/airside-server'
 
 Other exported types: `NewThread`, `NewComment`, `AnchorPatch`, `ListQuery`, `ListResult`, `Scope`, `PutBlob`, `PutResult`. Utility functions: `readAllBytes`, `sanitizeName`.
 
+Constant: `ALLOWED_UPLOAD_TYPES` — the tuple of accepted MIME types (`'image/png'`, `'image/jpeg'`, `'image/webp'`, `'image/gif'`). Useful for client-side file-type validation to match server enforcement.
+
 ### `lazyRepository(connect, opts?)`
 
 Wraps a `() => Promise<Repository>` factory so it connects lazily on first use and optionally memoizes the connection under a `cacheKey` (useful for hot-reload / warm serverless environments).
 
 ### Rate limiting
 
-`InMemoryRateLimiter` is exported for use with the `rateLimiter` option or in tests. Implement the `RateLimiter` interface to plug in Redis or any other store.
+`InMemoryRateLimiter` is exported for use with the `rateLimiter` option or in tests. Implement the `RateLimiter` interface to plug in Redis or any other store. The return type of `check()` is `CheckResult` (also exported): `{ ok: true } | { ok: false; retryAfterSec: number }`.
 
 ### Error classes
 
 `AuthInvalidKeyError`, `ConflictError`, `NotFoundError`, `OriginNotAllowedError`, `RateLimitedError`, `UploadTooLargeError`, `ValidationError`, `DomainError`, `IntegrationError`, `toResponse`.
+
+### `VERSION`
+
+The package version string. Useful for runtime diagnostics.
+
+### Cursor utilities (custom adapter authors)
+
+Custom `Repository` implementations that support pagination can use these helpers to encode/decode the opaque cursor token that `listThreads` uses:
+
+```ts
+import { encodeCursor, decodeCursor } from '@airnauts/airside-server'
+
+// encode: { updatedAt: string, id: string } → opaque base64url string
+const cursor = encodeCursor({ updatedAt: row.updated_at.toISOString(), id: row.id })
+
+// decode: opaque token → { updatedAt, id } | undefined (undefined on invalid input)
+const payload = decodeCursor(token)
+```
+
+### Server context (advanced / testing)
+
+The internal server context — useful when building deeply custom integrations, test helpers, or alternative server entrypoints:
+
+```ts
+import type { Ctx, CtxInit, IdFactory } from '@airnauts/airside-server'
+import { makeCtx, defaultIds } from '@airnauts/airside-server'
+```
+
+| Export | Description |
+|---|---|
+| `Ctx` | Runtime server context (projectId, env, threadParam, now, ids) |
+| `CtxInit` | Partial init shape accepted by `makeCtx` |
+| `IdFactory` | Interface for the ID generators (`thread()`, `comment()`, `author()`, `attachment()`) |
+| `defaultIds()` | Returns the default `IdFactory` (nanoid-based prefixed IDs) |
+| `makeCtx(init)` | Builds a `Ctx` from a `CtxInit`, filling in defaults |
 
 ## Subpath exports
 
@@ -138,6 +214,15 @@ app.use('/api/airside', async (req, res) => {
 })
 ```
 
+Exported symbols from `@airnauts/airside-server/node`:
+
+| Export | Description |
+|---|---|
+| `nodeRequestToWeb(req, url)` | Convert a Node `IncomingMessage` to a Web `Request` |
+| `webToNode(res, nodeRes)` | Write a Web `Response` back to a Node `ServerResponse` |
+| `readBody(req)` | Read the request body into a `Uint8Array` (or `undefined` if there is no body) |
+| `NodeRequestLike` | Type: `Pick<IncomingMessage, 'method' \| 'headers' \| 'on'>` |
+
 ### `@airnauts/airside-server/dev`
 
 Minimal Node `http` server that bridges Web `Request/Response` — for local development of non-Next.js consumers.
@@ -150,9 +235,16 @@ const { port } = await dev.listen()
 // dev.close() to shut down
 ```
 
+Exported symbols from `@airnauts/airside-server/dev`:
+
+| Export | Description |
+|---|---|
+| `createDevServer(handler, opts?)` | Create a dev server; `opts.port` defaults to `4321`. Returns a `DevServerHandle`. |
+| `DevServerHandle` | Type: `{ listen(): Promise<{ port: number }>; close(): Promise<void> }` |
+
 ## Requirements
 
-- Node.js ≥ 18 (Web `Request`/`Response` are built in)
+- Node.js ≥ 22 (Web `Request`/`Response` are built in)
 
 ## Related packages
 
@@ -161,10 +253,12 @@ const { port } = await dev.listen()
 - **`@airnauts/airside-adapter-postgres`** — PostgreSQL repository
 - **`@airnauts/airside-adapter-memory`** — in-memory repository for dev/tests
 - **`@airnauts/airside-storage-vercel-blob`** — Vercel Blob storage
+- **`@airnauts/airside-storage-s3`** — Amazon S3 / Cloudflare R2 storage
 - **`@airnauts/airside-storage-fs`** — filesystem storage
 - **`@airnauts/airside-extension-slack`** — Slack notification extension
 - **`@airnauts/airside-extension-email`** — email notification extension
 - **`@airnauts/airside-extension-jira`** — Jira thread-action extension
+- **`@airnauts/airside-extension-github`** — GitHub Issues thread-action extension
 - **`@airnauts/airside-core`** — shared types and schemas (consumed transitively)
 
 See [docs/architecture.md](https://github.com/Airnauts/airside/blob/main/docs/architecture.md) and the [integration guide](https://github.com/Airnauts/airside/blob/main/docs/integration.md).

@@ -36,6 +36,10 @@ Pass `repository` to `createAirsideServer` from `@airnauts/airside-server` (or t
 
 Returns a fresh `Repository` backed by in-process Maps. No configuration, no connection.
 
+### `memoryRepository`
+
+**Deprecated.** Renamed to `createMemoryRepository`; kept for one release. Use `createMemoryRepository()` instead.
+
 ### `InMemoryRepository`
 
 The underlying class, exported for use in tests that need direct access to the store:
@@ -48,7 +52,7 @@ const repo = new InMemoryRepository()
 
 ## Requirements
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 
 ## Related packages
 

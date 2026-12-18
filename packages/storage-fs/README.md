@@ -46,6 +46,10 @@ createFileSystemStorage({
 
 Files are written under `rootDir/<timestamp>/<random>-<safename>`. When `baseUrl` is set, `put` returns `${baseUrl}/<key>` so the browser can fetch the file from a static route; without it, it returns a `file://` absolute URL.
 
+### `fileSystemStorage`
+
+**Deprecated.** Renamed to `createFileSystemStorage`; kept for one release. Use `createFileSystemStorage()` instead.
+
 ### `FileSystemStorage`
 
 The underlying class, exported for subclassing or direct construction:
@@ -67,12 +71,13 @@ type FileSystemStorageOptions = {
 
 ## Requirements
 
-- Node.js ≥ 18 (uses `fs/promises`, `path`, `url`)
+- Node.js ≥ 22 (uses `fs/promises`, `path`, `url`)
 
 ## Related packages
 
 - **`@airnauts/airside-server`** — defines the `StorageAdapter` interface this adapter implements
 - **`@airnauts/airside-storage-vercel-blob`** — Vercel Blob storage for production / serverless deployments
+- **`@airnauts/airside-storage-s3`** — Amazon S3 / Cloudflare R2 storage for production
 
 ## License
 

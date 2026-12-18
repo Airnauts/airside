@@ -32,12 +32,14 @@ createAirsideServer({
   secretKey: process.env.AIRSIDE_SECRET!,
   projectId: 'my-app',
   allowedOrigins: ['https://my-app.example.com'],
-  extensions: jiraExtension({
-    siteUrl: 'https://your-org.atlassian.net',
-    email: process.env.JIRA_EMAIL!,
-    apiToken: process.env.JIRA_API_TOKEN!,
-    projectKey: 'PROJ',
-  }),
+  extensions: [
+    ...jiraExtension({
+      siteUrl: 'https://your-org.atlassian.net',
+      email: process.env.JIRA_EMAIL!,
+      apiToken: process.env.JIRA_API_TOKEN!,
+      projectKey: 'PROJ',
+    }),
+  ],
 })
 ```
 
@@ -87,12 +89,13 @@ type JiraConfig = {
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - Jira Cloud (Atlassian REST API v3)
 
 ## Related packages
 
 - **`@airnauts/airside-server`** — defines `ServerExtension` and `ThreadActionExtension`
+- **`@airnauts/airside-extension-github`** — GitHub Issues thread-action extension
 - **`@airnauts/airside-extension-slack`** — Slack notification extension
 - **`@airnauts/airside-extension-email`** — email notification extension
 

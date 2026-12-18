@@ -13,7 +13,7 @@ A self-contained, open-source commenting overlay you host yourself. Drop the wid
 - **Client-side:** a light-DOM widget with its own bundled React; no iframe, no Shadow DOM.
 - **Server-side:** a Web-standard `Request → Response` handler you mount inside your own app.
 - **Database:** MongoDB Atlas or PostgreSQL — you choose; the driver only enters builds that import the matching adapter.
-- **Storage:** Vercel Blob or local filesystem for image attachments.
+- **Storage:** Vercel Blob, Amazon S3 / Cloudflare R2, or local filesystem for image attachments.
 
 <p align="center">
   <img src="assets/airside-demo.gif" alt="Airside demo — log in, drop a pin to leave a comment, and triage threads from the side panel" width="640">
@@ -187,7 +187,7 @@ URL). Use it from any bundler, or from a `<script type="module">` on a plain HTM
 
 ## Packages
 
-This is a pnpm monorepo. All packages under `packages/*` are published to npm under the `@airnauts` scope.
+This is a pnpm monorepo. The packages below are published to npm under the `@airnauts` scope.
 
 | Package | Description |
 |---|---|
@@ -205,6 +205,7 @@ This is a pnpm monorepo. All packages under `packages/*` are published to npm un
 | [`@airnauts/airside-extension-slack`](packages/notifier-slack) | Slack Incoming Webhook notification extension |
 | [`@airnauts/airside-extension-email`](packages/notifier-email) | Email notification extension (SMTP via nodemailer or Resend HTTP API) |
 | [`@airnauts/airside-extension-jira`](packages/integration-jira) | "Create Jira issue" thread-action extension for Jira Cloud |
+| [`@airnauts/airside-extension-github`](packages/integration-github) | "Create GitHub issue" thread-action extension for GitHub Issues |
 
 ---
 
@@ -212,22 +213,20 @@ This is a pnpm monorepo. All packages under `packages/*` are published to npm un
 
 | Example | Description |
 |---|---|
-| [`examples/nextjs-host`](examples/nextjs-host) | Full Next.js App Router integration — MongoDB, Vercel Blob, Slack notifications, Jira integration, Playwright e2e tests |
+| [`examples/nextjs-host`](examples/nextjs-host) | Full Next.js App Router integration — MongoDB, Vercel Blob, Slack and email notifications, Jira and GitHub Issues thread-action extensions, Playwright e2e tests |
 | [`examples/playground`](examples/playground) | Minimal Vite + in-memory server sandbox for widget development |
 
 ---
 
 ## Roadmap
 
-None of these are committed releases — they're the directions we're considering. Every parking-lot item and known rough edge is tracked, with its full rationale, in [GitHub issues](https://github.com/Airnauts/airside/issues) (`enhancement` for features, `bug` for rough edges in shipped behavior).
+None of these are committed releases — they're the directions we're considering. See [`docs/ideas.md`](docs/ideas.md) for the full idea parking lot and [`docs/issues.md`](docs/issues.md) for known rough edges in shipped behavior.
 
 **Widget & UX**
 
 - Per-comment overflow menu — edit / delete / copy a comment _(needs new `PATCH`/`DELETE` comment endpoints)_.
 - Emoji reactions on comments _(new `Comment` field + add/remove-reaction endpoints across both adapters)_.
 - Smooth, document-anchored pin positioning — drop the per-scroll-frame layout work for jank-free pins _(parking lot; a positioning-basis change that would get its own ADR)_.
-- Hide-all-pins toggle — temporarily hide the marker overlay while keeping the session active _(parking lot)_.
-- "Powered by Airside" logo mark in the widget chrome with a link back to the repo _(parking lot; host-configurable)_.
 - In-widget changelog popup surfacing recent user-facing changes to reviewers _(parking lot)_.
 - Page-level / unanchored comments — start a thread without placing a pin, for general page feedback _(parking lot; schema seam already designed in the architecture)_.
 - Rich-text / Markdown comment bodies.
@@ -242,7 +241,7 @@ None of these are committed releases — they're the directions we're considerin
 **Integrations & extensions**
 
 - Jira comment sync — mirror later thread replies into a linked Jira issue _(parking lot; needs `externalLinks` on the notification event)_.
-- More thread-action integrations — Linear, GitHub Issues.
+- More thread-action integrations — Linear.
 - More notifiers — Discord, Microsoft Teams, generic outbound webhook.
 
 **Adapters & hosts**
@@ -256,7 +255,6 @@ None of these are committed releases — they're the directions we're considerin
 
 **Bug fixes & known rough edges**
 
-- Cross-element text selections (spanning a tag boundary) anchor to a signal-less parent and are easily lost on re-render _(correctness bug; pairs with the two issues below)_.
 - A pin on a plain structural element can silently migrate to the wrong surviving sibling after the original is removed _(correctness bug; TDD fix deferred)_.
 - Signal-less elements (no `id`, class, or `data-*` attribute) cannot clear the re-anchor score threshold under structural mutations and always orphan _(known v1 scoring limitation)_.
 - MongoDB adapter emits a cosmetic webpack `aws4` warning when bundled by Next.js — build succeeds and runtime is unaffected _(deferred; fix is a lazy-import change in the adapter)_.
@@ -267,7 +265,7 @@ None of these are committed releases — they're the directions we're considerin
 
 ## Developing in this monorepo
 
-**Prerequisites:** Node.js ≥ 18, [pnpm](https://pnpm.io/) ≥ 9.
+**Prerequisites:** Node.js ≥ 22, [pnpm](https://pnpm.io/) ≥ 9.
 
 ```bash
 # Install all dependencies

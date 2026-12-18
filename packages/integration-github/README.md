@@ -32,11 +32,13 @@ createAirsideServer({
   secretKey: process.env.AIRSIDE_SECRET!,
   projectId: 'my-app',
   allowedOrigins: ['https://my-app.example.com'],
-  extensions: githubExtension({
-    token: process.env.AIRSIDE_GITHUB_TOKEN!,
-    owner: 'your-org',
-    repo: 'your-repo',
-  }),
+  extensions: [
+    ...githubExtension({
+      token: process.env.AIRSIDE_GITHUB_TOKEN!,
+      owner: 'your-org',
+      repo: 'your-repo',
+    }),
+  ],
 })
 ```
 
@@ -89,7 +91,7 @@ type GitHubConfig = {
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - A GitHub repository with Issues enabled (GitHub.com or Enterprise Server)
 
 ## Related packages

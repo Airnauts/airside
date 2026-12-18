@@ -45,6 +45,10 @@ createVercelBlobStorage({
 
 Each upload calls `@vercel/blob`'s `put` with `access: "public"` and `addRandomSuffix: true`.
 
+### `vercelBlobStorage`
+
+**Deprecated.** Renamed to `createVercelBlobStorage`; kept for one release. Use `createVercelBlobStorage()` instead.
+
 ### `VercelBlobStorage`
 
 The underlying class, exported for direct construction:
@@ -74,12 +78,13 @@ The token is passed explicitly to `createVercelBlobStorage({ token })` — the a
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - A Vercel project with a Blob store attached
 
 ## Related packages
 
 - **`@airnauts/airside-server`** — defines the `StorageAdapter` interface
+- **`@airnauts/airside-storage-s3`** — Amazon S3 / Cloudflare R2 alternative for production
 - **`@airnauts/airside-storage-fs`** — filesystem alternative for local development
 
 ## License

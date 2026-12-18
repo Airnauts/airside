@@ -65,6 +65,7 @@ These are consumed by `@airnauts/airside-client` to implement re-matching. Integ
 | `locateQuote(haystack, ctx)` | Find character offsets for a `QuoteContext` within a text string; returns `QuoteOffsets { start, end }` or `null` |
 | `DEFAULT_WEIGHTS` | Default scoring weights (stable attr +0.40, text +0.25, class +0.15, role +0.10, sibling +0.05, ancestor +0.05) |
 | `DEFAULT_THRESHOLDS` | `{ accept: 0.60, margin: 0.10 }` |
+| `ANCHOR_SCHEMA_VERSION` | `1` — the current write-time anchor schema version; stored in every `Anchor` object |
 
 ### HTTP contract
 
@@ -81,16 +82,20 @@ These types describe the wire API served by `@airnauts/airside-server` and consu
 | `RefreshAnchorBody` | PATCH `/threads/:id/anchor` body |
 | `ThreadIdParam` | `:id` path param |
 | `ThreadActionParam` | `:id` + `:actionId` path params |
+| `UploadForm` | Multipart upload form shape (attachment upload) |
 
 **Responses:**
 
 | Export | Description |
 |---|---|
-| `ThreadListResponse` | `{ threads: ThreadListItem[]; nextCursor: string \| null }` |
+| `ThreadListResponse` | `{ threads: ThreadListItemView[]; nextCursor: string \| null }` |
+| `DeleteThreadResponse` | `{ id: ThreadId }` |
 
 **Domain types:**
 
-`Thread`, `Comment`, `Attachment`, `ThreadListItem`, `Anchor`, `Signals`, `Author`, `CaptureContext`, `Provenance`, `ExternalLink`, `ThreadStatus`, `AnchorState`, `ExtensionSlot`, `ThreadActionDescriptor`
+`Thread`, `ThreadView` (Thread + server-evaluated `actions`), `Comment`, `Attachment`, `ThreadListItem`, `ThreadListItemView` (ThreadListItem + server-evaluated `actions`), `Anchor`, `Signals`, `Author`, `CaptureContext`, `Provenance`, `ExternalLink`, `ThreadStatus`, `AnchorState`, `ExtensionSlot`, `ThreadActionDescriptor`
+
+`unresolvedCountOf(status: ThreadStatus) => number` — returns `1` for `"open"`, `0` for `"resolved"`.
 
 **OpenAPI:**
 
@@ -116,19 +121,34 @@ These types describe the wire API served by `@airnauts/airside-server` and consu
 
 ## Requirements
 
-- Node.js ≥ 18 (or any runtime that provides `URL`)
+- Node.js ≥ 22 (or any runtime that provides `URL`)
 - No DOM or Node-specific APIs — fully isomorphic
 
 ## Related packages
 
 This is the shared contract layer for the `@airnauts/airside-*` suite:
 
-- **`@airnauts/airside-client`** — widget engine and React wrapper
+**Widget & server**
+- **`@airnauts/airside-client`** — widget engine (`init()` and DOM anchoring runtime)
+- **`@airnauts/airside-integration-react`** — `<AirsideLayer/>` React host mount
+- **`@airnauts/airside-integration-next`** — one-call Next.js App Router and Pages Router integration
 - **`@airnauts/airside-server`** — HTTP server, use cases, and adapter interfaces
-- **`@airnauts/airside-adapter-mongo`** — MongoDB persistence
-- **`@airnauts/airside-adapter-postgres`** — PostgreSQL persistence
+
+**Persistence adapters**
+- **`@airnauts/airside-adapter-memory`** — in-memory repository for local development and tests
+- **`@airnauts/airside-adapter-mongo`** — MongoDB Atlas / self-hosted persistence
+- **`@airnauts/airside-adapter-postgres`** — PostgreSQL persistence (hybrid columns + `jsonb`)
+
+**Storage adapters**
 - **`@airnauts/airside-storage-vercel-blob`** — Vercel Blob file storage
-- **`@airnauts/airside-storage-fs`** — filesystem file storage
+- **`@airnauts/airside-storage-s3`** — Amazon S3 / Cloudflare R2 file storage
+- **`@airnauts/airside-storage-fs`** — filesystem file storage (local dev)
+
+**Extensions**
+- **`@airnauts/airside-extension-slack`** — Slack Incoming Webhook notification extension
+- **`@airnauts/airside-extension-email`** — email notification extension (SMTP or Resend)
+- **`@airnauts/airside-extension-jira`** — "Create Jira issue" thread-action extension
+- **`@airnauts/airside-extension-github`** — "Create GitHub issue" thread-action extension
 
 See [docs/architecture.md](https://github.com/Airnauts/airside/blob/main/docs/architecture.md) for the full system design.
 
