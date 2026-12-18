@@ -15,7 +15,8 @@ The project's review process for a pull request. Run it on every PR before it is
    `HEAD_SHA`, `BRANCH`, and `ISSUE` if the PR closes one. It returns a JSON block of findings,
    each with a `severity` of `critical`, `high`, `medium` or `low`.
 3. **Post every finding on the PR** as one top-level comment, keyed by the reviewed sha so a
-   re-run doesn't post it twice. Skip if a PR comment already contains the marker:
+   re-run doesn't post it twice. Skip if a PR comment already contains the marker
+   (`gh api "repos/Airnauts/airside/issues/<n>/comments?per_page=100" --jq '.[].body' | grep -q 'airside-review-report:<HEAD_SHA>'`):
 
    ```markdown
    <!-- airside-review-report:<HEAD_SHA> -->
@@ -53,4 +54,7 @@ gh api repos/Airnauts/airside/commits/<HEAD_SHA>/check-runs \
 - Any **failure** → don't mark ready. Find the cause; if it is the PR's, fix it and re-review. If
   it isn't (e.g. main is red too), tell the owner.
 - Any check **still running** → wait for it.
-- All passed/skipped (or no checks at all) → mark the PR ready (`gh pr ready <n>`). Merging stays with the owner: merging to `main` publishes to npm.
+- All passed/skipped (or no checks at all) → mark the PR ready: `gh pr ready <n>`. Where `gh pr`
+  is unavailable, use GraphQL with the PR's `node_id` (`gh api repos/Airnauts/airside/pulls/<n> --jq .node_id`):
+  `gh api graphql -f query='mutation($id:ID!){markPullRequestReadyForReview(input:{pullRequestId:$id}){pullRequest{isDraft}}}' -f id=<node_id>`.
+  Merging stays with the owner: merging to `main` publishes to npm.
