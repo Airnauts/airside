@@ -28,6 +28,12 @@ feature-branch or pull-request workflow is required. Milestones are still built 
 at a time (brainstorm → spec → plan → implement); they just land on `main`.
 Revisit this once we cut the beta.
 
+### Review every PR before it's ready
+
+Before a PR is marked ready (and again after any push that changes code), run the
+`reviewing-prs` skill in `.claude/skills/`: it spawns the read-only `airside-reviewer`
+subagent, posts its findings on the PR, fixes critical/high findings, and gates on CI.
+
 ### Changelog: managed by Changesets
 
 Per-package `CHANGELOG.md` files are **generated**, never hand-edited. The release
