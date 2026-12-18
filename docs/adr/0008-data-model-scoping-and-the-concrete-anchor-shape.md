@@ -3,12 +3,15 @@
 - **Date:** 2026-05-27
 - **Status:** accepted
 
-**Context.** With MongoDB chosen (ADR-0003) and anchoring decided (ADR-0004), we
+## Context
+
+With MongoDB chosen (ADR-0003) and anchoring decided (ADR-0004), we
 need a concrete document model, a scoping/identity rule, and a page-identity key
 for the cross-page panel (PRD §6.6). The real Vercel mutation payloads
 (`docs/reference/vercel-comments-payloads.md`) inform the shapes.
 
-**Decision.**
+## Decision
+
 
 *Scope & security.* A thread is scoped by **`projectId` (+ optional `env`)**,
 resolved from the **secret key**. The key is a **bearer capability token, not user
@@ -37,7 +40,8 @@ base element first; a lost selection **degrades to the element pin
 `status` ∈ {open, resolved} is an independent axis. Every anchor carries a
 `schemaVersion`.
 
-**Consequences.**
+## Consequences
+
 - Document model maps cleanly to threads/replies/anchors; embedding keeps reads atomic at the cost of the soft cap.
 - Text-range comments degrade gracefully, improving resilience over a positional-only range.
 - `pageKey` configurability prevents SPA query/hash routers from mis-splitting or merging threads.

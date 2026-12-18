@@ -3,13 +3,16 @@
 - **Date:** 2026-05-27
 - **Status:** accepted
 
-**Context.** Architecture §2 fixed pnpm workspaces, TypeScript project
+## Context
+
+Architecture §2 fixed pnpm workspaces, TypeScript project
 references, tsup, and ESM-first, but left the surrounding tooling open: task
 orchestration, lint/format, the test runner, the bundle-size budget tool, the
 module format, and version pins. `AGENTS.md` requires an ADR when we choose a
 framework or establish coding standards — this records those choices for M1.
 
-**Decision.**
+## Decision
+
 - **Task orchestration: Turborepo.** Vercel-native (matches the v1 deployment
   target, ADR-0001), dependency-aware task graph + caching across the six
   packages. `turbo.json` defines `build` · `typecheck` · `test` · `size`.
@@ -31,7 +34,8 @@ framework or establish coding standards — this records those choices for M1.
 - **Version pins: Node 22, pnpm 10.17.0** (`engines`, `packageManager`,
   `.node-version`/`.nvmrc`).
 
-**Consequences.**
+## Consequences
+
 - A single, fast, cached toolchain; `pnpm build/test/lint` fan out across packages
   with minimal config.
 - Pure ESM halves the build matrix and avoids the dual-package hazard, at the cost

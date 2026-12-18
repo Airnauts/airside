@@ -3,7 +3,9 @@
 - **Date:** 2026-05-28
 - **Status:** accepted
 
-**Context.** M3 implements the server side of M2a's frozen HTTP contract. Two
+## Context
+
+M3 implements the server side of M2a's frozen HTTP contract. Two
 patterns emerged that M4 (`@comments/adapter-mongo`, Next.js glue, OpenAPI
 serving) will keep building on, and that future hosted-backend / second-DB
 work depends on:
@@ -18,7 +20,8 @@ work depends on:
    storage concretes) and M4 (`@comments/adapter-mongo`), so its physical
    location is itself an architecture decision.
 
-**Decision.**
+## Decision
+
 
 1. **One generic dispatcher walks the `operations` table.** `compileRoutes`
    precompiles `{ op, regex, paramNames }` triples; `dispatch` matches the
@@ -36,7 +39,8 @@ work depends on:
    `StorageAdapter` interfaces; `@comments/test-support` depends on both and
    is consumed only as a `devDependency` by the implementations under test.
 
-**Consequences.**
+## Consequences
+
 - Adding an endpoint is now a one-place change (add to `operations` + supply
   a use-case); the dispatcher needs no modification.
 - The "boot fails if a handler is missing" guard means refactoring the

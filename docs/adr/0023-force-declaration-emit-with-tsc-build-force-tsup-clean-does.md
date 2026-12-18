@@ -3,7 +3,9 @@
 - **Date:** 2026-06-02
 - **Status:** accepted (supersedes [ADR-0019](0019-clean-the-whole-dist-before-each-build-so-tsc-always-re.md))
 
-**Context.** ADR-0019 set `clean: true` in every backend `tsup.config.ts` on the
+## Context
+
+ADR-0019 set `clean: true` in every backend `tsup.config.ts` on the
 premise that tsup, running first in `tsup && tsc --build`, would wipe the whole
 `dist` — *including* the stale `dist/.tsbuildinfo` — so `tsc --build` would always
 full-rebuild and re-emit `.d.ts`. That premise is false for tsup v8.5.1: its `clean`
@@ -20,7 +22,9 @@ had been silently dropped. ADR-0019's verification missed it because it only che
 the cache-*hit* replay of an already-correct `dist`, never a build whose `tsc` step
 ran against a surviving stale buildinfo.
 
-**Decision.** Change the declaration step from `tsc --build` to `tsc --build --force`
+## Decision
+
+Change the declaration step from `tsc --build` to `tsc --build --force`
 in every package whose build emits declarations (`core`, `server`, `test-support`,
 `client`, `next`, `adapter-memory`, `adapter-mongo`, `storage-fs`,
 `storage-vercel-blob`). `--force` makes `tsc` ignore `.tsbuildinfo` entirely and
@@ -31,7 +35,8 @@ on-disk buildinfo. This does not depend on tsup's clean behavior at all. The
 Rejected alternative: `rm -f dist/.tsbuildinfo` before `tsc` — works, but is one more
 shell step and not better than letting `tsc` itself ignore the file.
 
-**Consequences.**
+## Consequences
+
 - A real build can no longer emit JS-without-declarations: `tsc --build --force`
   always emits, so the cache can never be poisoned with a declaration-less `dist`.
 - Verified on **both** paths (the discriminating check ADR-0019 skipped): `pnpm build`

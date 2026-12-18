@@ -1,9 +1,11 @@
 # ADR-0019 — Clean the whole `dist` before each build so `tsc` always re-emits declarations
 
 - **Date:** 2026-06-01
-- **Status:** accepted (extends [ADR-0016](0016-exclude-the-typescript-tsbuildinfo-from-turborepo-s-cached.md))
+- **Status:** superseded by ADR-0023 (extends [ADR-0016](0016-exclude-the-typescript-tsbuildinfo-from-turborepo-s-cached.md))
 
-**Context.** ADR-0016 fixed a `TS7016 — Could not find a declaration file for
+## Context
+
+ADR-0016 fixed a `TS7016 — Could not find a declaration file for
 '@comments/core'` (×26) loop by excluding `dist/.tsbuildinfo` from turbo's cached
 outputs. That removed *one* desync vector (a cached "up-to-date" buildinfo restored
 without its `.d.ts`), but was **necessary-but-insufficient** — the same failure
@@ -20,7 +22,9 @@ this: deleting `dist` also deletes the buildinfo, so that path can never reprodu
 the bug — the failing path is **cache hit + partial clean**, which a full `dist` wipe
 never exercises.
 
-**Decision.** Set `clean: true` in every backend package's `tsup.config.ts` (`core`,
+## Decision
+
+Set `clean: true` in every backend package's `tsup.config.ts` (`core`,
 `server`, `test-support`, `storage-fs`, `storage-vercel-blob`, `adapter-mongo`).
 Because `tsup` runs first in the `tsup && tsc --build [&& tsx …]` chain, cleaning the
 whole `dist` (including the stale `.tsbuildinfo` and any old `.d.ts`) before `tsc`
@@ -31,7 +35,8 @@ skips emit. Rejected alternative: moving `tsBuildInfoFile` outside `dist` — th
 the same desync reversed (the buildinfo would survive a `dist` wipe and still skip
 emit).
 
-**Consequences.**
+## Consequences
+
 - A real build can no longer emit JS-without-declarations, so the cache can never be
   poisoned with a declaration-less `dist`. The `TS7016`/`rm -rf dist` loop is closed
   at its source. Verified on the *previously-broken* path (not `rm -rf dist`): wipe

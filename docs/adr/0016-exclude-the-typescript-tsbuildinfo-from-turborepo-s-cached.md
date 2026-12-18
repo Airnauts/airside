@@ -3,7 +3,9 @@
 - **Date:** 2026-06-01
 - **Status:** accepted
 
-**Context.** Every package builds with `tsup` (JS) + `tsc --build` (declarations
+## Context
+
+Every package builds with `tsup` (JS) + `tsc --build` (declarations
 only; `composite`/`incremental`, `emitDeclarationOnly`, `tsBuildInfoFile:
 dist/.tsbuildinfo`). Consumers depend on each other through TS **project
 references** (e.g. `@comments/client` references `../core`) and resolve a workspace
@@ -21,14 +23,17 @@ concluded the upstream was up-to-date, and **skipped regenerating the missing
 `.d.ts`**. The incomplete `dist` got re-cached, making the breakage self-perpetuate.
 Caching an incremental *state* file as a build *artifact* is the anti-pattern.
 
-**Decision.** Exclude the buildinfo from every cached `build` output:
+## Decision
+
+Exclude the buildinfo from every cached `build` output:
 `"outputs": ["dist/**", "!dist/**/*.tsbuildinfo"]` (the generic `build` task plus the
 package-scoped `@comments/server#build` / `@comments/test-support#build`). The
 buildinfo stays at `dist/.tsbuildinfo` (so a local `rm -rf dist` still clears it,
 keeping the incremental state consistent with the emitted files) but is never
 captured or restored by the cache.
 
-**Consequences.**
+## Consequences
+
 - A cache hit restores only real artifacts (`.js`, `.d.ts`, `.js.map`, `openapi.json`),
   never a stale "up-to-date" signal. A downstream `tsc --build` therefore always sees
   the upstream as needing verification and regenerates any missing `.d.ts` — the

@@ -3,14 +3,18 @@
 - **Date:** 2026-06-18
 - **Status:** accepted
 
-**Context.** The widget had no way to remove a whole thread (its pin, comments, and attachments) —
+## Context
+
+The widget had no way to remove a whole thread (its pin, comments, and attachments) —
 the thread `···` overflow menu only surfaced extension-provided `thread-toolbar` actions. Adding a
 **Delete thread** affordance needs one new backend operation that spans the repository contract, all
 three adapters (memory/mongo/postgres), the shared adapter-contract suite, the server, and the
 client. Three design forces had to be settled: how to delete (hard vs soft), whether to clean up
 attachment blobs, and who is allowed to delete.
 
-**Decision.** Add `deleteThread(scope: Scope, id: ThreadId): Promise<void>` to the `Repository`
+## Decision
+
+Add `deleteThread(scope: Scope, id: ThreadId): Promise<void>` to the `Repository`
 interface, a `DELETE /threads/:id` operation (200 + `DeleteThreadResponse = { id }`, since the
 operation table requires a success schema and `dispatch` always `json()`s — the client ignores the
 body), and a `delete-thread` use-case mirroring `set-thread-status` (`getThread` → 404 if absent,
@@ -42,7 +46,9 @@ the next reposition emit can't resurrect it; on API failure the controller calls
 to re-fetch the list (the thread still exists server-side), restoring state without a fragile,
 DOM-bound placement snapshot.
 
-**Consequences.** A new public `Repository` method is **breaking for external implementors** — every
+## Consequences
+
+A new public `Repository` method is **breaking for external implementors** — every
 adapter (including third-party ones) must add `deleteThread` — so the change ships as a pre-1.0
 `minor`. `DELETE` is added to the operation method union, the CORS `ALLOWED_METHODS`, and the
 integration-next App Router export tuple. The operation is **non-idempotent**: throw-on-missing is

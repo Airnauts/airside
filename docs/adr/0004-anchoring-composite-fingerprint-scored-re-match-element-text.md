@@ -3,12 +3,16 @@
 - **Date:** 2026-05-27
 - **Status:** accepted
 
-**Context.** Resilient re-anchoring across builds is the core value (PRD §6.2,
+## Context
+
+Resilient re-anchoring across builds is the core value (PRD §6.2,
 §7). A single CSS selector is too brittle; relying solely on stable attributes
 degrades silently when the app isn't instrumented. The reference UI also anchors
 to **text selections** (quoted in the thread), not just clicked elements.
 
-**Decision.** Anchors store a **composite fingerprint** of the target element —
+## Decision
+
+Anchors store a **composite fingerprint** of the target element —
 stable attrs (if any), tag, role, text snippet, class tokens, sibling index, and
 a short ancestor-landmark trail — and are re-found by **best-match scoring**
 against those signals, not by one selector. Two anchor types share that base:
@@ -23,7 +27,8 @@ re-anchors (and refreshes the fingerprint) → nothing above threshold, ambiguou
 tie, or text quote not found ⇒ **"orphaned / needs review"**, surfaced in the
 panel.
 
-**Consequences.**
+## Consequences
+
 - More logic to design and test than a single selector; needs a tunable scoring/threshold policy (anchoring fidelity remains an open question per PRD §9).
 - Both anchor types persist in one anchor schema, differentiated by a `type` field.
 - Capture context (viewport size, user agent) is stored to aid re-anchoring and reproduction.

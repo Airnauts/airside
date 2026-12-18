@@ -3,13 +3,17 @@
 - **Date:** 2026-06-18
 - **Status:** accepted (amends ADR-0003's adapter scope; relates to ADR-0028)
 
-**Context.** Airside shipped only two `StorageAdapter` concretes — Vercel Blob and filesystem.
+## Context
+
+Airside shipped only two `StorageAdapter` concretes — Vercel Blob and filesystem.
 Adopters on AWS (or Cloudflare R2) had no first-class attachment-storage path, and S3/R2 was the
 most-requested backend on the README roadmap. The `StorageAdapter` contract is `put(blob) → { url,
 key, size }` only; per ADR-0024 the server persists `put()`'s returned `url` and serves that exact
 string forever (`<img src=url>`) — there is no re-sign-on-read seam.
 
-**Decision.** Add a new publishable concrete, `@airnauts/airside-storage-s3`, built on
+## Decision
+
+Add a new publishable concrete, `@airnauts/airside-storage-s3`, built on
 `@aws-sdk/client-s3` (a real dependency, externalized by tsup). Four sub-decisions: (1) **One package,
 not two.** R2 is S3-API-compatible (same client, custom `endpoint`), so a thin `createR2Storage`
 convenience — which fills `region: 'auto'` and derives `https://<accountId>.r2.cloudflarestorage.com`
@@ -30,7 +34,9 @@ role-based credentials are *the* idiomatic AWS deployment mode and have a standa
 it) so the contract suite runs hermetically against an in-memory fake client injected via `client` — the
 same philosophy as the postgres adapter's `SqlExecutor` (ADR-0035).
 
-**Consequences.** AWS/R2 adopters get a first-class, contract-conformant storage backend. The hermetic
+## Consequences
+
+AWS/R2 adopters get a first-class, contract-conformant storage backend. The hermetic
 fake-client layer runs the full shared `storageContract` in CI with no new devDep, but proves
 orchestration (key uniqueness/prefixing, URL construction, `PutObjectCommand` inputs) — **not** real S3
 wire behavior; true round-trip is an env-gated layer (`S3_TEST_*`), skipped in normal CI, mirroring

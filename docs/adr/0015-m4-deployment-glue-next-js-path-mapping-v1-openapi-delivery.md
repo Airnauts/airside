@@ -1,9 +1,11 @@
 # ADR-0015 — M4 deployment glue: Next.js path mapping & v1 OpenAPI delivery
 
 - **Date:** 2026-05-29
-- **Status:** accepted; `createNextHandler` placement superseded by ADR-0036
+- **Status:** accepted — *`createNextHandler` placement superseded by ADR-0036*
 
-**Context.** M4 mounts the M3 server core on the v1 target stack. Two boundary
+## Context
+
+M4 mounts the M3 server core on the v1 target stack. Two boundary
 choices are architecturally significant because integrators and future adapters
 build on them: (1) how a request under a mount prefix (`/api/comments/…`) reaches
 the dispatcher, which matches **bare** operation paths (`^/threads$`, no prefix
@@ -11,7 +13,8 @@ stripping); and (2) how the OpenAPI contract (ADR-0007) is delivered in v1.
 Architecture §6 and ADR-0007 anticipated serving `GET /openapi.json` + a Scalar
 `/docs` page; M4 decides whether to build that now.
 
-**Decision.**
+## Decision
+
 
 1. **The Next.js mount maps the path from the catch-all, not a configured base
    path.** `createNextHandler(server)` (in `@comments/server/next`) reconstructs
@@ -31,7 +34,8 @@ Architecture §6 and ADR-0007 anticipated serving `GET /openapi.json` + a Scalar
    surface for no v1 benefit. This narrows the M4 exit criteria in
    `docs/milestones.md`.
 
-**Consequences.**
+## Consequences
+
 - Integrators mount with one line and never configure a base path; the core stays
   unaware of its mount location.
 - The glue couples to Next's catch-all convention and the Web `Request` contract;

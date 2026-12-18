@@ -3,13 +3,16 @@
 - **Date:** 2026-05-29
 - **Status:** accepted
 
-**Context.** M5 builds the widget runtime that realizes ADR-0002 (self-contained
+## Context
+
+M5 builds the widget runtime that realizes ADR-0002 (self-contained
 vanilla mount + own bundled React + thin React wrapper), ADR-0005 (shadcn/Radix),
 and ADR-0006 (light-DOM isolation). Three realization choices are hard to reverse
 and shape M6–M8: how React is bundled across the two entry points, how the
 widget's Tailwind CSS reaches the page, and the resulting dual-React boundary.
 
-**Decision.**
+## Decision
+
 - **Two tsup configs.** `@comments/client` (vanilla `comments.init()`) bundles its
   **own React** and all UI deps into `dist/index.js` — host-agnostic.
   `@comments/client/react` (`<CommentsLayer/>`) marks `react`/`react-dom`
@@ -32,7 +35,8 @@ widget's Tailwind CSS reaches the page, and the resulting dual-React boundary.
   places. The `cmnt:` prefix prevents our injected utilities (which live in the
   host's light DOM) from styling host elements.
 
-**Consequences.**
+## Consequences
+
 - Host-framework-agnostic vanilla widget and an ergonomic React wrapper, with no
   "invalid hook call" risk from mixed React instances.
 - The generated CSS module is git-ignored and produced ahead of `tsup`/`tsc`/

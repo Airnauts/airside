@@ -3,7 +3,9 @@
 - **Date:** 2026-06-15
 - **Status:** accepted
 
-**Context.** The factory functions a host calls to build repositories, storage
+## Context
+
+The factory functions a host calls to build repositories, storage
 adapters, and server extensions had drifted into two naming styles. Some used a
 `create` prefix (`createMongoRepository`, `createPostgresRepository`,
 `createCommentsServer`, `createNextHandler`); the storage adapters, the in-memory
@@ -13,7 +15,9 @@ repository, and every notification/integration extension used a bare-noun style
 it exposed a class (`InMemoryRepository`) where the other repository adapters expose
 a `create<Provider>Repository` factory.
 
-**Decision.** Adopt one verb per role.
+## Decision
+
+Adopt one verb per role.
 
 - **Object-building factories** (build one adapter from its config/parts) take the
   `create<Provider><Type>` prefix: `createFileSystemStorage`, `createVercelBlobStorage`,
@@ -34,7 +38,9 @@ wires more than one backend in a single file (env ternary) and notifiers are spr
 together, so identical names would force aliased imports and collisions — optimizing
 the rare single-backend case at the expense of the multi-backend pattern the docs teach.
 
-**Consequences.** Breaking for six publishable packages (`storage-fs`,
+## Consequences
+
+Breaking for six publishable packages (`storage-fs`,
 `storage-vercel-blob`, `adapter-memory`, `notifier-slack`, `notifier-email`,
 `integration-jira`); pre-1.0 → `minor`. The old names (`fileSystemStorage`,
 `vercelBlobStorage`, `memoryRepository`, `slackNotifications`, `emailNotifications`,

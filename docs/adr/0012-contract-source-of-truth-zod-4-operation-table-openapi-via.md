@@ -3,13 +3,16 @@
 - **Date:** 2026-05-27
 - **Status:** accepted
 
-**Context.** M2a freezes the HTTP contract that is the only coupling between client
+## Context
+
+M2a freezes the HTTP contract that is the only coupling between client
 and server (ADR-0001) and the single source that also generates OpenAPI (ADR-0007).
 ADR-0007 deliberately left the Zod version and OpenAPI tool open ("tool chosen to
 match the Zod version"). Both tracks import these schemas, so the expression of the
 contract — and the way components are registered for OpenAPI — must be settled once.
 
-**Decision.**
+## Decision
+
 - **Zod 4** is the schema/validation library (native `z.toJSONSchema()` + `.meta()`
   global registry; the current default).
 - **zod-openapi 5** (samchungy) generates the OpenAPI 3.1 document; entity schemas
@@ -24,7 +27,8 @@ contract — and the way components are registered for OpenAPI — must be settl
 - A single **`KEY_HEADER_NAME`** constant (`x-comments-key`) is the shared source
   for the client header, the server check, and the OpenAPI security scheme.
 
-**Consequences.**
+## Consequences
+
 - Docs, validation, types, and routing share one source and cannot drift.
 - zod-openapi 5 tracks Zod 4's `.meta()`/JSON-Schema surface; both are pinned and a
   major bump is treated as a contract-review event.

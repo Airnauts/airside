@@ -3,7 +3,9 @@
 - **Date:** 2026-06-18
 - **Status:** accepted (refines ADR-0042)
 
-**Context.** Two rough edges surfaced once the `airside-agent` pipeline (ADR-0042) had run
+## Context
+
+Two rough edges surfaced once the `airside-agent` pipeline (ADR-0042) had run
 end-to-end. (1) The automated reviewer reads the **PR diff, not CI** — so a reviewer-clean PR
 could be promoted draft → ready while its CI was red, presenting a broken PR as "ready for
 review." (2) ADR-0042 had the builder write a `PROGRESS.md` branch log as a "human-readable
@@ -13,7 +15,9 @@ at the repo root across concurrent agent branches, and the reviewer itself flagg
 the first real run. Separately, Slice 4 had shipped post-ready PR-comment handling for **inline
 review threads only**, leaving top-level PR conversation comments unhandled.
 
-**Decision.** (1) **Gate promotion on CI.** Before `gh pr ready`, read `statusCheckRollup`: any
+## Decision
+
+(1) **Gate promotion on CI.** Before `gh pr ready`, read `statusCheckRollup`: any
 completed check failing (`FAILURE`/`ERROR`/`CANCELLED`/`TIMED_OUT`/`ACTION_REQUIRED`) → `state:blocked`
 + a note (a human decides; do **not** loop the fixer on CI red); any check still running → wait and
 re-check next tick; all passed/skipped/neutral, **or no checks at all** → promote. (2) **Drop
@@ -26,7 +30,9 @@ comments have no resolve primitive. We deliberately **defer** round-robin fairne
 burn, and no multi-issue contention or unattended run has been observed to justify the machinery
 (and a bad `MAX_ACTIVE` would silently strand labelled issues).
 
-**Consequences.** A PR now reaches "ready" only when CI is green (or genuinely absent), so the
+## Consequences
+
+A PR now reaches "ready" only when CI is green (or genuinely absent), so the
 ready signal is honest; the cost is that `reviewing` gains a "wait for pending CI" sub-state, so a
 tick may pass without promoting. One fewer artifact per branch and no repo-root collisions. The
 `in-review` phase is no longer inline-only — every PR comment surface a human uses is covered. The

@@ -1,8 +1,9 @@
 # ADR-0035 — PostgreSQL repository adapter
 
 - **Date:** 2026-06-08
-- **Status:** Accepted. Amends ADR-0003 (which scoped v1 to a single MongoDB
-  repository concrete and listed "other DBs" as a designed-but-unbuilt seam).
+- **Status:** accepted (amends ADR-0003, which scoped v1 to a single MongoDB
+  repository concrete and listed "other DBs" as a designed-but-unbuilt seam) —
+  *table naming superseded by ADR-0039*
 
 ## Context
 

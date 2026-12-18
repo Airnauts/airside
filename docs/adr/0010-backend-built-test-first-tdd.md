@@ -3,7 +3,9 @@
 - **Date:** 2026-05-27
 - **Status:** accepted
 
-**Context.** The backend is the durable contract of the system: the HTTP boundary
+## Context
+
+The backend is the durable contract of the system: the HTTP boundary
 is the only coupling between client and server (ADR-0001), the zod contract is the
 single source of truth that also generates OpenAPI (ADR-0007), and the
 scoring/threshold policy in `@comments/core` is a *measurable property* whose
@@ -13,7 +15,9 @@ These are exactly the forces where tests-as-specification pays off: pure logic w
 defined inputs/outputs, a contract that must stay honest, and behavior that needs
 regression safety while thresholds are tuned.
 
-**Decision.** Build the **backend packages test-first** — red → green → refactor,
+## Decision
+
+Build the **backend packages test-first** — red → green → refactor,
 a failing test before each unit of behavior:
 
 - **`@comments/core`** (the prime target): zod schemas, `pageKey` normalization,
@@ -31,7 +35,8 @@ a failing test before each unit of behavior:
 Client/widget testing is unchanged from architecture §9 (RTL component tests,
 mocked-rect positioning tests, Playwright e2e); this record governs the backend.
 
-**Consequences.**
+## Consequences
+
 - Tests are the executable spec for the boundary — together with the zod/OpenAPI
   contract, the server's behavior can't drift from what's documented.
 - The threshold/scoring calibration (the §9 linchpin) gains a regression net: any

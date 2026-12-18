@@ -3,13 +3,16 @@
 - **Date:** 2026-06-03
 - **Status:** accepted
 
-**Context.** M10 had to automate the manual smoke checklist M9 produced and give the
+## Context
+
+M10 had to automate the manual smoke checklist M9 produced and give the
 already-prepared `@airnauts/comments-*` packages a way to ship. Forces: keep CI
 hermetic and fast (no external services); honor M10's "no package-code" scope; make
 releases routine rather than a manual ceremony; and prove the riskiest behavior
 (re-anchoring across reload + DOM mutation) end to end in a real browser.
 
-**Decision.**
+## Decision
+
 - **Playwright e2e** drives `examples/nextjs-host` in **Chromium only**, against a
   **hermetic** host app (no `MONGODB_URI`/`BLOB_READ_WRITE_TOKEN` → in-memory repository
   + local `public/uploads/`). The webServer runs a production build + `next start`.
@@ -31,7 +34,8 @@ releases routine rather than a manual ceremony; and prove the riskiest behavior
   `changeset version`. (Chosen over a tag-triggered `release.yml`, which wouldn't run e2e
   before publishing and duplicated the gates.)
 
-**Consequences.**
+## Consequences
+
 - Cross-browser e2e (Firefox/WebKit), a Mongo-backed e2e, and the live **Vercel + Atlas
   + Blob** dogfood deployment + real-project adoption are **deferred to M11**; PRD §7's
   adoption bar lands there, not here.

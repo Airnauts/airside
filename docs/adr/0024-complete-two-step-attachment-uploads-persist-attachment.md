@@ -3,7 +3,9 @@
 - **Date:** 2026-06-02
 - **Status:** accepted
 
-**Context.** Architecture §6 specifies two-step uploads: the client `POST`s an image to
+## Context
+
+Architecture §6 specifies two-step uploads: the client `POST`s an image to
 `/uploads`, gets back an `Attachment { id, url, name, contentType, size }`, then
 references that id via `attachmentIds` when creating a thread or reply. Only the first
 half existed. `uploadAttachment` stored the blob via the `StorageAdapter` and minted an
@@ -21,7 +23,9 @@ full `Attachment` objects it already holds. The latter is a smaller diff but rev
 documented decision and makes the server trust client-supplied `url`/`size`/`contentType`
 (a client could point the rendered `<img>` at an arbitrary URL).
 
-**Decision.** Complete the documented design rather than reverse it.
+## Decision
+
+Complete the documented design rather than reverse it.
 
 - Add two methods to the `Repository` contract: `putAttachment(scope, attachment)` and
   `getAttachments(scope, ids) → Attachment[]` (returns only the ids that exist; order
@@ -43,7 +47,8 @@ documented decision and makes the server trust client-supplied `url`/`size`/`con
   passes it to `PendingAttachment` (which already supported `previewUrl`), revoking it on
   remove, send, replace, and unmount.
 
-**Consequences.**
+## Consequences
+
 - Faithful to architecture §6; the client keeps sending opaque `attachmentIds` and the
   server remains the authority on attachment metadata (no client-supplied URLs trusted).
   No prior ADR is superseded — this fills a gap.

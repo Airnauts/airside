@@ -1,9 +1,11 @@
 # ADR-0020 — Publish the packages to npm under the `@airnauts` scope (MIT), released with Changesets
 
 - **Date:** 2026-06-01
-- **Status:** accepted
+- **Status:** accepted — *package-naming portion superseded by ADR-0038; npm scope, MIT and Changesets stand*
 
-**Context.** The packages were authored as a private workspace: every manifest was
+## Context
+
+The packages were authored as a private workspace: every manifest was
 `"private": true` at version `0.0.0` under the internal `@comments/*` scope, which is
 not an npm org anyone owns. To distribute v1 we must (a) publish under a scope owned
 by the Airnauts npm account, (b) attach a license and the metadata npm expects, and
@@ -12,7 +14,8 @@ referenced by name in 100+ source files, `turbo.json` task keys, and
 `scripts/check-exports.mjs`, so the scope is not free to change later without another
 sweep — a hard-to-reverse, architecturally significant decision.
 
-**Decision.**
+## Decision
+
 - **Scope & naming.** Rename every package from `@comments/<x>` to
   `@airnauts/comments-<x>` (a single `@comments/` → `@airnauts/comments-`
   substitution that also rewrites subpath exports, `workspace:*` deps, turbo task
@@ -37,7 +40,8 @@ sweep — a hard-to-reverse, architecturally significant decision.
   time; the `release` script guarantees a fresh build (incl. the client's generated
   CSS, which is inlined into `dist`) precedes every publish.
 
-**Consequences.**
+## Consequences
+
 - First release is `0.1.0` for all six packages (an initial minor changeset bumps
   them from `0.0.0`). Versioning is independent thereafter, with internal dependents
   receiving a patch bump when a dependency changes (`updateInternalDependencies`).

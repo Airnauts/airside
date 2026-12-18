@@ -3,7 +3,9 @@
 - **Date:** 2026-06-18
 - **Status:** accepted
 
-**Context.** Through `0.6.0` the repository carried per-package git tags
+## Context
+
+Through `0.6.0` the repository carried per-package git tags
 (`@airnauts/comments-core@0.6.0`, …), a side effect of running `changeset publish`
 locally and pushing its tags. When publishing moved into the CI `publish` job (ADR-0020
 machinery), `changeset publish` still creates those tags — but on the ephemeral runner,
@@ -12,7 +14,9 @@ which never `git push`es them, so they were silently discarded. Releases `0.7.0`
 Losing tags means no `git`-side record of what commit each published version corresponds
 to, and nothing to anchor future release notes or `git describe` against.
 
-**Decision.** Have the `publish` job cut **one annotated `vX.Y.Z` tag per release** and
+## Decision
+
+Have the `publish` job cut **one annotated `vX.Y.Z` tag per release** and
 push it, in a step that runs after `changeset publish` succeeds. The version is read from
 `packages/core/package.json`: the 13 packages are a Changesets `fixed` group sharing one
 version, so a single repo-level tag names the whole release. We deliberately do **not**
@@ -23,7 +27,9 @@ exactly once. This requires `contents: write` on the job so the default `GITHUB_
 can push the tag. This supersedes the "No tags / No tagging step" stance previously
 documented in RELEASING.md.
 
-**Consequences.** Every release from the next version bump onward gets a durable,
+## Consequences
+
+Every release from the next version bump onward gets a durable,
 pushed `vX.Y.Z` tag pointing at the published commit, restoring the `git`-side release
 record (now release-level rather than per-package). The change is release tooling only —
 no publishable package behavior changes, so it ships without a changeset. One-time effect:

@@ -1,9 +1,11 @@
 # ADR-0042 — Autonomous issue→PR automation as a local `/loop` skill
 
 - **Date:** 2026-06-18
-- **Status:** accepted
+- **Status:** accepted — *refined by ADR-0043*
 
-**Context.** We want labelled GitHub issues to be picked up and driven to a pull request
+## Context
+
+We want labelled GitHub issues to be picked up and driven to a pull request
 with minimal human steering: simple tasks built directly, complex tasks specced for
 approval first, every task shipped as a draft PR, auto-reviewed, promoted to ready, and
 then the human's PR comments applied automatically — all without the next run redoing
@@ -15,7 +17,9 @@ session. `/loop` is **serial** (a wakeup fires only when the agent is idle after
 interval), so ticks never overlap and correctness never depends on timing — the five
 minutes is a cadence, not a backbone.
 
-**Decision.** Build the orchestrator as the **`airside-agent` skill** (`.claude/skills/`),
+## Decision
+
+Build the orchestrator as the **`airside-agent` skill** (`.claude/skills/`),
 which on each tick advances each `agent`-labelled issue by one step and spawns at most one
 isolated subagent for heavy work (`.claude/agents/airside-builder` and, in later slices,
 reviewer/fixer/spec agents). **State lives in GitHub, reconciled by precedence each tick:**
@@ -32,7 +36,9 @@ deliberate, scoped exception to the repo's "commit directly to `main` until beta
 simple path (issue → draft PR) only; later slices add the reviewer/fixer loop, the complex
 spec/approval path, and the post-ready PR-comment fixer.
 
-**Consequences.** The automation needs no CI secrets or GitHub Actions and is driven from a
+## Consequences
+
+The automation needs no CI secrets or GitHub Actions and is driven from a
 machine the user already runs; the trade-off is that it only progresses while that `/loop`
 session is alive. Idempotency is structural (labels + state comment + artifact precedence),
 so re-ticks and mid-op deaths never duplicate work; the user-requested `PROGRESS.md` becomes
