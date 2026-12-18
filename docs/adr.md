@@ -1712,7 +1712,8 @@ a shared workspace alongside the Linear target is that issue's (#47) work, not a
 `gh`/`graphql`/`jq` snippets, and GitHub was assumed end-to-end with no seam for a future Jira
 tracker. Two process gaps rode along: the agent could consume issues but not *create* them, and a
 PR that developed merge conflicts was invisible to the loop. Three agent files also still told
-subagents to ignore dead links to the retired `docs/ideas.md`/`docs/issues.md` backlogs.
+subagents about the former `docs/ideas.md`/`docs/issues.md` agent backlog (those files now serve
+only as a public parking lot, not as agent input).
 
 **Decision.** (1) **Repo/owner come from config**: `SKILL.md` §Config is the single source of
 `REPO`/`OWNER`/`PICKUP_LABEL`/`BRANCH_PREFIX`/`REVIEW_CAP`; every call site uses the placeholder

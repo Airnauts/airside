@@ -53,8 +53,7 @@ given.
    ```bash
    git commit -am "fix(review): address airside-agent review findings for #<ISSUE>
 
-   Airside-Agent-Fix: true
-   Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+   Airside-Agent-Fix: true"
    git push origin HEAD:<BRANCH>
    ```
    If nothing changed (every finding was a no-op/false-positive), do **not** create an empty
@@ -89,8 +88,7 @@ No `FINDINGS` — the conflict itself is the work.
    git add -A
    git commit -m "fix(merge): resolve conflicts with main for #<ISSUE>
 
-   Airside-Agent-Conflicts: true
-   Co-Authored-By: Claude Opus 4.8 (1M context) <noreply@anthropic.com>"
+   Airside-Agent-Conflicts: true"
    git push origin HEAD:<BRANCH>
    ```
 
