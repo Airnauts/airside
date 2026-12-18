@@ -52,7 +52,7 @@ const repo = new InMemoryRepository()
 
 ## Requirements
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 
 ## Related packages
 

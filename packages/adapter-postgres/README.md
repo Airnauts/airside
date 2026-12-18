@@ -85,7 +85,7 @@ Implement this interface to plug in any Postgres-compatible driver.
 |---|---|---|
 | `pg` | Optional (^8.11.0) | Only needed for `postgresRepository()` or a `pg.Pool` executor |
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 - PostgreSQL ≥ 14
 
 ## Related packages

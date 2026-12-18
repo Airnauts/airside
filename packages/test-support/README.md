@@ -69,7 +69,7 @@ describe('MyStorage', () => {
 
 ## Requirements
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 
 ## Part of the `@airnauts/airside-*` suite
 

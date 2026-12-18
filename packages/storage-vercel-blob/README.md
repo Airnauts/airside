@@ -78,7 +78,7 @@ The token is passed explicitly to `createVercelBlobStorage({ token })` — the a
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - A Vercel project with a Blob store attached
 
 ## Related packages

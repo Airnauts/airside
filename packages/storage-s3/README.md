@@ -144,7 +144,7 @@ A private bucket with no public route yields broken images. Presigned (expiring)
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - A bucket on Amazon S3, Cloudflare R2, or another S3-compatible store
 
 ## Related packages

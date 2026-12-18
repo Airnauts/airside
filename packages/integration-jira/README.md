@@ -89,7 +89,7 @@ type JiraConfig = {
 
 ## Requirements
 
-- Node.js ≥ 18 (or any fetch-capable runtime)
+- Node.js ≥ 22 (or any fetch-capable runtime)
 - Jira Cloud (Atlassian REST API v3)
 
 ## Related packages

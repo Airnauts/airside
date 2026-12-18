@@ -59,13 +59,13 @@ const repository = createMongoRepository({ db })
 
 ### `ensureIndexes(db)`
 
-Creates the required indexes on the `threads` and `attachments` collections. Safe to call on every startup (`createIndexes` is idempotent). Call once during app boot when using `createMongoRepository`.
+Creates the required indexes on the `airside_threads` and `airside_attachments` collections. Safe to call on every startup (`createIndexes` is idempotent). Call once during app boot when using `createMongoRepository`.
 
 > The `mongoRepository` convenience calls `ensureIndexes` automatically the first time it connects.
 
 ## Requirements
 
-- Node.js ≥ 18
+- Node.js ≥ 22
 - MongoDB ≥ 5.0 (Atlas or self-hosted)
 - `mongodb` ^6.12.0 — bundled as a regular dependency; no separate install needed
 

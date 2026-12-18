@@ -71,7 +71,7 @@ type FileSystemStorageOptions = {
 
 ## Requirements
 
-- Node.js ≥ 18 (uses `fs/promises`, `path`, `url`)
+- Node.js ≥ 22 (uses `fs/promises`, `path`, `url`)
 
 ## Related packages
 
