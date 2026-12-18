@@ -7,7 +7,7 @@ restating it here:
 
 - `docs/prd.md` — product requirements.
 - `docs/architecture.md` — the integrated v1 system architecture (start here).
-- `docs/adr.md` — the per-decision rationale log (ADR-0001…).
+- `ADR.md` — index of the architecture decision records; each record is in `docs/adr/` (ADR-0001…).
 - `docs/milestones.md` — delivery milestones.
 
 ## Development practices
@@ -66,25 +66,20 @@ include), use the `writing-changesets` skill in `.claude/skills/`.
 
 ## Architecture decision records
 
-`docs/adr.md` is the running log of architecture decisions for this project. Whenever an architecturally significant choice is made or changed.
+Hard-to-reverse decisions go one per file in `docs/adr/NNNN-slug.md`; the root
+`ADR.md` is only the index. Write one when you choose a framework, language or
+database, define a protocol or contract, establish a standard or pattern, or make
+a change with significant trade-offs.
 
-### When to add an ADR
-
-Add an ADR when a decision is difficult to change later. Specifically, write one when you:
-
-- Choose a framework, language, or database.
-- Define communication protocols (e.g., REST vs. gRPC).
-- Establish coding standards or architectural patterns.
-- Introduce a change with significant trade-offs.
-
-### What each record captures
-
-Keep entries newest-last, and for each record capture:
-
-- **Title and date** (use the current date).
-- **Status** — proposed / accepted / superseded (note which record supersedes it).
-- **Context** — the problem and the forces in play.
-- **Decision** — what was chosen.
-- **Consequences** — trade-offs and follow-on implications.
-
-Don't edit decided history in place: to reverse a past decision, add a new record that supersedes the old one rather than rewriting it.
+- **Record:** `# ADR-NNNN — Title`, then `**Date:**` (today), `**Status:**`
+  (proposed / accepted / superseded by ADR-X), and `## Context`, `## Decision`,
+  `## Consequences`.
+- **Index:** one row per record in `ADR.md`, newest last:
+  `| [ADR-NNNN](docs/adr/NNNN-slug.md) | YYYY-MM-DD | status | title |`. Update the
+  row when a record's status changes.
+- Never rewrite decided history: supersede it with a new record, and mark the old
+  record and its row `superseded by ADR-X`.
+- Extract decisions from specs and plans (e.g. `docs/superpowers/`) into ADRs
+  before those docs are cleaned up.
+- If another branch already holds the next number, copy its records and rows
+  verbatim and add yours after.
